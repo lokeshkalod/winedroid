@@ -13,10 +13,19 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config cmake clang libclang-dev dpkg-dev
+          sudo apt-get install -y \
+            build-essential pkg-config cmake clang libclang-dev dpkg-dev \
+            libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev \
+            libwayland-dev libxkbcommon-dev \
+            libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev \
+            libasound2-dev libpulse-dev libssl-dev nasm yasm
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
 
       - name: Build release binary
         run: cargo build --release --locked --bin winedroid
