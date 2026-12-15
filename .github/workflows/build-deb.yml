@@ -31,8 +31,10 @@ jobs:
           path: ~/.cache/winedroid-ffmpeg
           key: winedroid-ffmpeg-x86_64-linux-${{ hashFiles('scripts/build_ffmpeg_static.sh') }}
 
-      - name: Build static FFmpeg archives
+      - name: Patch and build static FFmpeg archives
         run: |
+          HOST_TRIPLE="$(rustc -vV | awk '/^host:/ {print $2}')"
+          sed -i "s/\$(detect_host_triple)/${HOST_TRIPLE}/g; s/detect_host_triple/echo ${HOST_TRIPLE}/g" scripts/build_ffmpeg_static.sh
           chmod +x scripts/build_ffmpeg_static.sh
           ./scripts/build_ffmpeg_static.sh
 
