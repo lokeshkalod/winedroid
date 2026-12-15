@@ -10,19 +10,31 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install build dependencies
+      - name: Install all build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             build-essential pkg-config cmake clang libclang-dev dpkg-dev \
+            autoconf automake libtool texinfo zlib1g-dev nasm yasm curl tar git \
             libfreetype-dev libfontconfig1-dev \
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev \
             libwayland-dev libxkbcommon-dev \
             libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev \
-            libasound2-dev libpulse-dev libssl-dev nasm yasm
+            libasound2-dev libpulse-dev libssl-dev
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache FFmpeg static archives
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/winedroid-ffmpeg
+          key: winedroid-ffmpeg-x86_64-linux-${{ hashFiles('scripts/build_ffmpeg_static.sh') }}
+
+      - name: Build static FFmpeg archives
+        run: |
+          chmod +x scripts/build_ffmpeg_static.sh
+          ./scripts/build_ffmpeg_static.sh
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
