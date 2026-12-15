@@ -1,0 +1,44 @@
+name: Build WineDroid .deb
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-deb:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config cmake clang libclang-dev dpkg-dev
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release binary
+        run: cargo build --release --locked --bin winedroid
+
+      - name: Package .deb
+        run: |
+          mkdir -p pkg/DEBIAN pkg/usr/bin
+          cp target/release/winedroid pkg/usr/bin/winedroid
+          chmod 755 pkg/usr/bin/winedroid
+          cat << 'EOF' > pkg/DEBIAN/control
+          Package: winedroid
+          Version: 0.1.0
+          Section: utils
+          Priority: optional
+          Architecture: amd64
+          Maintainer: Custom Build <builder@localhost>
+          Description: Experimental Android compatibility layer written in Rust
+          EOF
+          dpkg-deb --build pkg winedroid_0.1.0_amd64.deb
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: winedroid-deb
+          path: winedroid_0.1.0_amd64.deb
